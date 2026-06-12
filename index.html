@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Timesheet Flow Chart</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .flow-node {
+            transition: all 0.2s ease-in-out;
+        }
+        .flow-node:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        .active-node {
+            border-color: #3b82f6 !important;
+            background-color: #1e3a8a !important;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        .cursor-grab { cursor: grab; }
+        .cursor-grabbing { cursor: grabbing; }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen p-6 font-sans">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="mb-8 border-b border-gray-800 pb-4">
+            <h1 class="text-2xl font-bold text-blue-400">Timesheet Assistant Flow Chart</h1>
+            <p class="text-gray-400 text-sm mt-1">Click on any box below to see exactly what happens at that step in simple terms.</p>
+        </header>
+
+        <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 mb-6 shadow-xl relative">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-sm font-semibold text-gray-300 uppercase tracking-wider">System Map Reference (Expanded View)</span>
+                <div class="flex space-x-2 text-xs">
+                    <button onclick="zoom(0.15)" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 px-3 py-1.5 rounded font-bold transition-colors">Zoom +</button>
+                    <button onclick="zoom(-0.15)" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 px-3 py-1.5 rounded font-bold transition-colors">Zoom -</button>
+                    <button onclick="resetMap()" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 px-3 py-1.5 rounded font-bold transition-colors">Reset View</button>
+                </div>
+            </div>
+            
+            <div id="map-viewport" class="bg-black/50 rounded-lg border border-gray-800 h-[500px] overflow-hidden relative select-none cursor-grab">
+                <div id="map-container" class="absolute origin-center transition-transform duration-75 ease-out flex justify-center items-center w-full h-full">
+                    <img id="system-map" src="mermaid-diagram.png" alt="System Architecture Map Diagram" class="w-auto h-auto max-w-[95%] max-h-[95%] object-contain rounded opacity-95 pointer-events-none" onerror="this.src='https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=80';">
+                </div>
+                <div class="absolute bottom-3 left-3 bg-black/70 backdrop-blur text-xs text-gray-300 px-3 py-1 rounded pointer-events-none border border-gray-800">
+                    💡 <b>Tip:</b> Click and drag to slide the map. Scroll your mouse wheel or use trackpad pinch to zoom into details.
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-8 shadow-xl overflow-x-auto">
+            <div class="flex items-center space-x-4 min-w-max pb-4">
+                
+                <div onclick="showDetails('step1')" id="step1" class="flow-node active-node cursor-pointer bg-gray-800 border-2 border-gray-700 rounded-lg p-4 w-44 text-center">
+                    <div class="text-xs font-bold text-blue-400 mb-1">1. Login</div>
+                    <div class="font-medium text-sm">Employee Portal</div>
+                </div>
+
+                <div class="text-gray-600 font-bold">➔</div>
+
+                <div onclick="showDetails('step2')" id="step2" class="flow-node cursor-pointer bg-gray-800 border-2 border-gray-700 rounded-lg p-4 w-44 text-center">
+                    <div class="text-xs font-bold text-purple-400 mb-1">2. AI Agent</div>
+                    <div class="font-medium text-sm">Read Request</div>
+                </div>
+
+                <div class="text-gray-600 font-bold">➔</div>
+
+                <div onclick="showDetails('step3')" id="step3" class="flow-node cursor-pointer bg-gray-800 border-2 border-gray-700 rounded-lg p-4 w-44 text-center">
+                    <div class="text-xs font-bold text-amber-400 mb-1">3. Planning</div>
+                    <div class="font-medium text-sm">Pick Strategy</div>
+                </div>
+
+                <div class="text-gray-600 font-bold">➔</div>
+
+                <div onclick="showDetails('step4')" id="step4" class="flow-node cursor-pointer bg-gray-800 border-2 border-gray-700 rounded-lg p-4 w-44 text-center">
+                    <div class="text-xs font-bold text-emerald-400 mb-1">4. Tools</div>
+                    <div class="font-medium text-sm">Call Functions</div>
+                </div>
+
+                <div class="text-gray-600 font-bold">➔</div>
+
+                <div onclick="showDetails('step5')" id="step5" class="flow-node cursor-pointer bg-gray-800 border-2 border-gray-700 rounded-lg p-4 w-44 text-center">
+                    <div class="text-xs font-bold text-red-400 mb-1">5. API Layer</div>
+                    <div class="font-medium text-sm">Check Rules</div>
+                </div>
+
+                <div class="text-gray-600 font-bold">➔</div>
+
+                <div onclick="showDetails('step6')" id="step6" class="flow-node cursor-pointer bg-gray-800 border-2 border-gray-700 rounded-lg p-4 w-44 text-center">
+                    <div class="text-xs font-bold text-cyan-400 mb-1">6. Database</div>
+                    <div class="font-medium text-sm">Save Changes</div>
+                </div>
+
+                <div class="text-gray-600 font-bold">➔</div>
+
+                <div onclick="showDetails('step7')" id="step7" class="flow-node cursor-pointer bg-gray-800 border-2 border-gray-700 rounded-lg p-4 w-44 text-center">
+                    <div class="text-xs font-bold text-pink-400 mb-1">7. Response</div>
+                    <div class="font-medium text-sm">Reply to User</div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-xl">
+            <h2 class="text-lg font-semibold text-gray-200 mb-4 flex items-center">
+                <span class="inline-block w-2 h-5 bg-blue-500 rounded mr-2"></span>
+                What happens at this step?
+            </h2>
+            
+            <div id="explanation-content" class="space-y-4 text-gray-300">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const data = {
+            step1: {
+                title: "1. Login & Context Loading",
+                desc: "You log into the company website. The system automatically knows your details: <b>Sathvika (EMP001, Role: Employee)</b>.",
+                simpleRule: "The chatbot doesn't need to ask who you are. It greets you right away: 'Hello Sathvika 👋 How can I help you?'"
+            },
+            step2: {
+                title: "2. AI Agent Receives Request",
+                desc: "When you type something like <i>'Fill 7 hours today'</i>, the AI agent reads your message and extracts the key details.",
+                simpleRule: "It figures out: <b>Who</b> = EMP001, <b>Action</b> = fill_timesheet, <b>Date</b> = Today, <b>Hours</b> = 7."
+            },
+            step3: {
+                title: "3. Planning Phase",
+                desc: "The AI agent decides what steps are needed to finish your request based on your intent.",
+                simpleRule: "It picks from 4 simple choices: Fill today's sheet, check missing days, update old hours, or view the weekly report history."
+            },
+            step4: {
+                title: "4. Tool Execution",
+                desc: "The AI agent does not touch the database itself. Instead, it calls specific helper tools to talk to the backend.",
+                simpleRule: "It triggers tools like <code>get_timesheet()</code> to read entries or <code>update_timesheet()</code> to make changes."
+            },
+            step5: {
+                title: "5. Timesheet API Layer (Business Rules)",
+                desc: "This layer acts like a guard. It double-checks your changes against company policies before anything is saved.",
+                simpleRule: "It blocks mistakes immediately: No logging more than 24 hours a day, no filling future dates, and no editing locked/past payroll dates."
+            },
+            step6: {
+                title: "6. Database Update",
+                desc: "Once the rules pass, the data is safely written into the system tables.",
+                simpleRule: "The row inside the Timesheet Table updates, and an Audit Log entry is saved to prove the change was successful."
+            },
+            step7: {
+                title: "7. Response Generator",
+                desc: "The AI converts raw system success codes into a friendly, readable message for you.",
+                simpleRule: "Instead of raw computer code, you see: 'Hi Sathvika, your timesheet has been updated. Date: 12-Jun, Hours: 7. Success!'"
+            }
+        };
+
+        function showDetails(stepId) {
+            document.querySelectorAll('.flow-node').forEach(node => {
+                node.classList.remove('active-node');
+            });
+            
+            document.getElementById(stepId).classList.add('active-node');
+
+            const contentDiv = document.getElementById('explanation-content');
+            const stepData = data[stepId];
+
+            contentDiv.innerHTML = `
+                <div>
+                    <h3 class="text-xl font-bold text-blue-400">${stepData.title}</h3>
+                    <p class="mt-2 text-sm text-gray-300 leading-relaxed">${stepData.desc}</p>
+                </div>
+                <div class="mt-4 p-4 bg-gray-800/50 border border-gray-700 rounded-lg">
+                    <p class="text-xs text-gray-300 leading-relaxed">
+                        <strong class="text-amber-400 text-[11px] block uppercase tracking-wider mb-1">In Simple Terms:</strong>
+                        ${stepData.simpleRule}
+                    </p>
+                </div>
+            `;
+        }
+
+        // --- Drag & Zoom Mechanics Implementation ---
+        const viewport = document.getElementById('map-viewport');
+        const container = document.getElementById('map-container');
+
+        let scale = 1;
+        let posX = 0;
+        let posY = 0;
+        let isDragging = false;
+        let startX, startY;
+
+        function updateTransform() {
+            container.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+        }
+
+        function zoom(amount) {
+            scale = Math.min(Math.max(0.4, scale + amount), 5); // Allows deep analytical zooms up to 5x
+            updateTransform();
+        }
+
+        viewport.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const zoomSpeed = 0.08;
+            if (e.deltaY < 0) {
+                zoom(zoomSpeed);
+            } else {
+                zoom(-zoomSpeed);
+            }
+        });
+
+        viewport.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            viewport.classList.replace('cursor-grab', 'cursor-grabbing');
+            startX = e.clientX - posX;
+            startY = e.clientY - posY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            posX = e.clientX - startX;
+            posY = e.clientY - startY;
+            updateTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                viewport.classList.replace('cursor-grabbing', 'cursor-grab');
+            }
+        });
+
+        function resetMap() {
+            scale = 1;
+            posX = 0;
+            posY = 0;
+            updateTransform();
+        }
+
+        // Boot system selection
+        showDetails('step1');
+        resetMap();
+    </script>
+</body>
+</html>
